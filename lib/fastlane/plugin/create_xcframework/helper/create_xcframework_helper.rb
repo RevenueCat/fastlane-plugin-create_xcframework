@@ -77,6 +77,30 @@ module Fastlane
 
         library_identifier
       end
+
+      def self.update_destinations(params)
+        return available_destinations.values[0] if params[:destinations].nil?
+
+        requested_destinations = params[:destinations].map do |requested_de|
+          available_destinations.select { |available_de, _| available_de == requested_de }.values
+        end
+        UI.user_error!("Error: available destinations: #{available_destinations.keys}") if requested_destinations.any?(&:empty?)
+
+        requested_destinations.flatten
+      end
+
+      def self.available_destinations
+        {
+          'iOS' => ['generic/platform=iOS', 'generic/platform=iOS Simulator'],
+          'iPadOS' => ['generic/platform=iPadOS', 'generic/platform=iPadOS Simulator'],
+          'tvOS' => ['generic/platform=tvOS', 'generic/platform=tvOS Simulator'],
+          'watchOS' => ['generic/platform=watchOS', 'generic/platform=watchOS Simulator'],
+          'carPlayOS' => ['generic/platform=carPlayOS', 'generic/platform=carPlayOS Simulator'],
+          'macOS' => ['generic/platform=macOS'],
+          'maccatalyst' => ['generic/platform=macOS,variant=Mac Catalyst'],
+          'visionOS' => ['generic/platform=visionOS', 'generic/platform=visionOS Simulator']
+        }
+      end
     end
   end
 end

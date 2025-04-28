@@ -4,6 +4,7 @@ describe Fastlane do
       let(:product_name) { 'iOSModule' }
       let(:framework_index) { 0 }
       let(:xc_output) { 'test' }
+      let(:destinations) { ['iOS', 'macOS'] }
 
       it 'verifies product_name method' do
         params = { product_name: product_name }
@@ -161,6 +162,39 @@ describe Fastlane do
         framework_path = helper.xcarchive_framework_path(framework_index)
         err = "Error: #{xcframework_path} doesn't contain #{framework_path}"
         expect { helper.library_identifier(framework_index) }.to raise_error(err)
+      end
+
+      it 'verifies available_destinations method' do
+        expected_destinations = [
+          'iOS', 'iPadOS', 'macOS', 'tvOS', 'watchOS', 'carPlayOS', 'maccatalyst', 'visionOS'
+        ]
+        actual_destinations = described_class.available_destinations.keys
+        expect(actual_destinations.sort).to eq(expected_destinations.sort)
+      end
+
+      it 'verifies update_destinations method' do
+        params = { destinations: destinations }
+        generics = described_class.available_destinations.select do |k, _|
+          destinations.include?(k)
+        end.values.flatten
+        result = described_class.update_destinations(params)
+        expect(result).to eq(generics)
+      end
+
+      it 'verifies update_destinations method when no destination is provided' do
+        params = { destinations: nil }
+        generics = described_class.available_destinations.select do |k, _|
+          k == destinations.first
+        end.values.flatten
+        result = described_class.update_destinations(params)
+        expect(result).to eq(generics)
+      end
+
+      it 'verifies update_destinations method when wrong destination is provided' do
+        unsupported_destination = 'Android'
+        params = { destinations: [destinations.first, unsupported_destination] }
+        err = "Error: available destinations: #{described_class.available_destinations.keys}"
+        expect { described_class.update_destinations(params) }.to raise_error(err)
       end
     end
   end

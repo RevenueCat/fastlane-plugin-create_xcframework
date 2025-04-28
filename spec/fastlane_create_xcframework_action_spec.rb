@@ -5,39 +5,6 @@ describe Fastlane do
       let(:destinations) { ['iOS', 'macOS'] }
       let(:bitcode) { 'OTHER_CFLAGS="-fembed-bitcode" BITCODE_GENERATION_MODE="bitcode" ENABLE_BITCODE=YES' }
 
-      it 'verifies available_destinations method' do
-        expected_destinations = [
-          'iOS', 'iPadOS', 'macOS', 'tvOS', 'watchOS', 'carPlayOS', 'maccatalyst'
-        ]
-        actual_destinations = described_class.available_destinations.keys
-        expect(actual_destinations.sort).to eq(expected_destinations.sort)
-      end
-
-      it 'verifies update_destinations method' do
-        params = { destinations: destinations }
-        generics = described_class.available_destinations.select do |k, _|
-          destinations.include?(k)
-        end.values.flatten
-        result = described_class.update_destinations(params)
-        expect(result).to eq(generics)
-      end
-
-      it 'verifies update_destinations method when no destination is provided' do
-        params = { destinations: nil }
-        generics = described_class.available_destinations.select do |k, _|
-          k == destinations.first
-        end.values.flatten
-        result = described_class.update_destinations(params)
-        expect(result).to eq(generics)
-      end
-
-      it 'verifies update_destinations method when wrong destination is provided' do
-        unsupported_destination = 'Android'
-        params = { destinations: [destinations.first, unsupported_destination] }
-        err = "Error: available destinations: #{described_class.available_destinations.keys}"
-        expect { described_class.update_destinations(params) }.to raise_error(err)
-      end
-
       it 'verifies verify_delicate_params method when :scheme option was not provided' do
         params = { scheme: nil }
         err = 'Error: :scheme is required option'
